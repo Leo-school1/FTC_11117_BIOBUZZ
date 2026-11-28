@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.api.Paths.*;
+import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -21,20 +22,22 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class RedAuto extends LinearOpMode {
 
     private Follower follower;
-
     private Hardware hardware;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose path1 = poseFactory.of(56, 36, 90);
-    private final Pose point2 = poseFactory.of(9, 106, 90);
-    private final Pose point2Control1 = poseFactory.of(7.7708, 39.9826, 0);
+    private final Pose path1 = poseFactory.of(56, 23, 90);
+    private final Pose point2 = poseFactory.of(8.5805, 102.4978, 90);
+    private final Pose point2Control1 = poseFactory.of(19.4107, 40.735, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                hardware.startFlywheel,
                 follow(follower, path1()),
+                hardware.shoot,
+                hardware.stopFlywheel,
                 follow(follower, path2())
         );
     }
@@ -45,7 +48,6 @@ public class RedAuto extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
         hardware = new Hardware(hardwareMap, telemetry);
 
         waitForStart();
@@ -53,6 +55,7 @@ public class RedAuto extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            hardware.robotPose = follower.pose();
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
@@ -69,10 +72,11 @@ public class RedAuto extends LinearOpMode {
     }
 
     public Path path1() {
-        return line(start, path1).linear(start, path1);
+        return Paths.line(start, path1).tangent();
     }
 
     public Path path2() {
-        return curve(path1, point2Control1, point2).tangent();
+        return Paths.curve(path1, point2Control1, point2).tangent();
     }
+
 }
