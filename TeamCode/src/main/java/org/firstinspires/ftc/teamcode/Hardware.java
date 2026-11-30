@@ -29,21 +29,16 @@
 
 package org.firstinspires.ftc.teamcode;
 
-import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.loop;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 // Ex: "Hardware hardware = new Hardware(hardwareMap, telemetry)"
@@ -146,8 +141,8 @@ public class Hardware
 
     public void updateShoot() {
         // Basic design for autonomous
-        launcher.setVelocity(constants.SHOOT_VELOCITY);
-        if (launcher.getVelocity() > constants.SHOOT_VELOCITY * 0.95) {
+        launcher.setVelocity(constants.TARGET_VELOCITY);
+        if (launcher.getVelocity() > constants.TARGET_VELOCITY * 0.95) {
             intake.setPower(1);
             transfer.setPower(1);
         } else {
@@ -170,14 +165,15 @@ public class Hardware
 
     }
 
-    public Command startFlywheel = instant(() -> launcher.setVelocity(constants.SHOOT_VELOCITY));
+    public Command startFlywheel = instant(() -> launcher.setVelocity(constants.TARGET_VELOCITY));
     public Command stopFlywheel = instant(() -> launcher.setVelocity(0));
     public Command shoot = sequential(
+            waitUntil(() -> launcher.getVelocity() > constants.MINIMUM_VELOCITY).raceWith(waitMs(2000)),
             loop(sequential(
-                    waitUntil(() -> launcher.getVelocity() > constants.SHOOT_VELOCITY * 0.98),
+                    waitUntil(() -> launcher.getVelocity() > constants.MINIMUM_VELOCITY),
                     instant(() -> intake.setPower(1)),
                     instant(() -> transfer.setPower(1)),
-                    waitUntil(() -> launcher.getVelocity() < constants.SHOOT_VELOCITY * 0.98),
+                    waitUntil(() -> launcher.getVelocity() < constants.MINIMUM_VELOCITY),
                     instant(() -> intake.setPower(0)),
                     instant(() -> transfer.setPower(0))
 
@@ -185,13 +181,6 @@ public class Hardware
             instant(() -> intake.setPower(0)),
             instant(() -> transfer.setPower(0))
     );
-/*
-waitUntil(() -> launcher.getVelocity() > constants.SHOOT_VELOCITY * 0.98).raceWith(waitMs(5000)),
-            instant(() -> intake.setPower(1)),
-            instant(() -> transfer.setPower(1)),
-            waitMs(2000), // shooting time
-            instant(() -> intake.setPower(0)),
-            instant(() -> transfer.setPower(0))
-*/
+
 
 }

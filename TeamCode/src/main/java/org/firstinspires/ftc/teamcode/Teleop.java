@@ -2,10 +2,8 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -52,7 +50,7 @@ public class Teleop extends OpMode
     }
 
     public void Intake() {
-        if (gamepad1.x || gamepad1.right_bumper) {
+        if (gamepad1.x || (gamepad1.right_bumper && hardware.launcher.getVelocity() > constants.MINIMUM_VELOCITY)) {
             hardware.intake.setPower(1);
         } else if (gamepad1.b) {
             hardware.intake.setPower(-1);
@@ -62,7 +60,7 @@ public class Teleop extends OpMode
     }
 
     public void Transfer() {
-        if (gamepad1.y || gamepad1.right_bumper) {
+        if (gamepad1.y || (gamepad1.right_bumper && hardware.launcher.getVelocity() > constants.MINIMUM_VELOCITY)) {
             hardware.transfer.setPower(1);
         } else if (gamepad1.b) {
             hardware.transfer.setPower(-1);
@@ -76,7 +74,7 @@ public class Teleop extends OpMode
             LauncherActive = !LauncherActive;
         }
         if (LauncherActive) {
-            hardware.launcher.setVelocity(constants.SHOOT_VELOCITY);
+            hardware.launcher.setVelocity(constants.TARGET_VELOCITY);
         } else {
             hardware.launcher.setVelocity(0);
         }
