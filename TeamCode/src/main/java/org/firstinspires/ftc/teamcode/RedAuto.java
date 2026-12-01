@@ -46,9 +46,10 @@ public class RedAuto extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(new Pose(56, 8, Math.toRadians(90)));
         follower.update();
         hardware = new Hardware(hardwareMap, telemetry);
+        hardware.robotPose = follower.pose();
 
         waitForStart();
         schedule(autoRoutine());

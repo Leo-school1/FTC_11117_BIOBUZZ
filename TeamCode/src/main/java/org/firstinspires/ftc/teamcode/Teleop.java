@@ -2,6 +2,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -23,7 +24,12 @@ public class Teleop extends OpMode
         constants = new RobotConstants();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(hardware.robotPose);
+        if (hardware.robotPose != null) {
+            follower.setPose(hardware.robotPose);
+        } else {
+            follower.setPose(new Pose(56, 8, Math.toRadians(90)));
+        }
+
         telemetry.addLine(follower.debug().drivetrain().toString());
 
         telemetry.addLine("Status: Initialized");
@@ -40,9 +46,9 @@ public class Teleop extends OpMode
         Intake();
         Transfer();
         Launcher();
-        hardware.turret.setTargetPosition(0);
+        //hardware.turret.setTargetPosition(0);
         // WIP
-        //hardware.targetHive(follower.pose());
+        hardware.targetHive(follower.pose());
         processTeamAndHive();
 
         hardware.updateTelemetry(follower.pose());

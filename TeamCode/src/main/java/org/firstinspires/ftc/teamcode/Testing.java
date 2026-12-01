@@ -123,7 +123,9 @@ public class Testing extends OpMode
 
         telemetry.addData("Launcher Target Velocity: ", targetVelocity);
         telemetry.addData("Launcher Actual Velocity: ", hardware.launcher.getVelocity());
-        telemetry.update();
+        telemetry.addData("Robot X", hardware.robotPose.x());
+        telemetry.addData("Robot Y", hardware.robotPose.y());
+        telemetry.addData("Robot Heading", Math.toDegrees(hardware.robotPose.heading()));        telemetry.update();
 
         rightBumperPrev = gamepad1.right_bumper;
         leftBumperPrev = gamepad1.left_bumper;

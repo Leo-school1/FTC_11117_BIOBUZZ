@@ -51,7 +51,7 @@ public class Hardware
 
     public int TEAM = constants.TEAM_RED;
     public int HIVE_STATE = constants.HIVE_UP;
-    public Pose robotPose = new Pose(56, 8, 90);
+    public static Pose robotPose;
 
     public Telemetry telemetry;
     Hardware(HardwareMap hardwareMap, Telemetry _telemetry) {
@@ -110,7 +110,7 @@ public class Hardware
         heading = heading - 360*Math.floor(heading/360);
 
         //clamp function
-        heading = Math.max(0, Math.min(270, heading));
+        //heading = Math.max(0, Math.min(270, heading));
         telemetry.addData("Heading (2): ", heading);
 
         double ticks = heading/360;
@@ -124,31 +124,19 @@ public class Hardware
     public void targetHive(Pose robotPose) {
         if (TEAM == constants.TEAM_RED) {
             if (HIVE_STATE == constants.HIVE_UP) {
-                aimTurret(Math.toDegrees((Math.atan2(57 - robotPose.x(), 57 - robotPose.y())) - robotPose.heading()));
+                // use atan2 to get the coordinates and then subtract robot heading and add extra 90 degrees to compensate for how pedro measures angles
+                aimTurret(Math.toDegrees((Math.atan2(57 - robotPose.y(), 57 - robotPose.x())) - robotPose.heading()) );
             } else {
-                aimTurret(Math.atan2(83 - robotPose.x(), 57 - robotPose.y()) - robotPose.heading());
+                aimTurret(Math.toDegrees((Math.atan2(83 - robotPose.x(), 57 - robotPose.y())) - robotPose.heading()) + 90);
             }
         } else {
             if (HIVE_STATE == constants.HIVE_UP) {
-                aimTurret(Math.atan2(57 - robotPose.x(), 84 - robotPose.y()) - robotPose.heading());
+                aimTurret(Math.toDegrees((Math.atan2(57 - robotPose.x(), 84 - robotPose.y())) - robotPose.heading() ) + 90);
             } else {
-                aimTurret(Math.atan2(83 - robotPose.x(), 84 - robotPose.y()) - robotPose.heading());
+                aimTurret(Math.toDegrees((Math.atan2(83 - robotPose.x(), 84 - robotPose.y())) - robotPose.heading() ) + 90);
             }
         }
 
-
-    }
-
-    public void updateShoot() {
-        // Basic design for autonomous
-        launcher.setVelocity(constants.TARGET_VELOCITY);
-        if (launcher.getVelocity() > constants.TARGET_VELOCITY * 0.95) {
-            intake.setPower(1);
-            transfer.setPower(1);
-        } else {
-            intake.setPower(0);
-            transfer.setPower(0);
-        }
 
     }
 
